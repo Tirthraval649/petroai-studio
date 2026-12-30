@@ -308,11 +308,13 @@ See [FORMULA_AUDIT.md](FORMULA_AUDIT.md) for the complete equation-by-equation a
 
 ## Citation
 
+**Authors:** Tirth Rakeshkumar Raval, Dr. Vivek Ramalingam, and Anish Krishnapillai
+
 Use the **"Cite this repository"** button in the GitHub sidebar (powered by [CITATION.cff](CITATION.cff)) or copy:
 
 ```bibtex
 @software{raval2026petroai,
-  author       = {Raval, Tirth},
+  author       = {Raval, Tirth Rakeshkumar and Ramalingam, Vivek and Krishnapillai, Anish},
   title        = {PetroAI Studio: Reproducible Multi-Well Petrophysics, Sonic Log, Permeability, and FZI Hydraulic Rock-Type Benchmark},
   year         = {2026},
   version      = {1.0.0},
