@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetroAI Studio — Automated Multi-Well Reservoir Characterization Platform</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PA</div>
+        <div>
+          <span class="brand-title">PetroAI Studio</span>
+          <span class="brand-sub">Automated Multi-Well Sonic, Permeability &amp; FZI Rock-Typing Engine</span>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="Computation workflow stages">
+        <div class="step-pill active" id="step-ind-1">
+          <span class="step-num">1</span><span>Insert / Upload Data</span>
+        </div>
+        <div class="step-pill" id="step-ind-2">
+          <span class="step-num">2</span><span>Detect &amp; Choose Wells</span>
+        </div>
+        <div class="step-pill" id="step-ind-3">
+          <span class="step-num">3</span><span>8-Model AI Compute</span>
+        </div>
+        <div class="step-pill" id="step-ind-4">
+          <span class="step-num">4</span><span>Figures &amp; Reports</span>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-reset-app" class="btn btn-ghost-dark hidden">New Dataset</button>
+        <div class="theme-group" role="radiogroup" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme-val="light" role="radio" aria-checked="false">Light</button>
+          <button type="button" class="theme-btn" data-theme-val="dark" role="radio" aria-checked="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme-val="system" role="radio" aria-checked="true">Auto</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Error / Status Notification Banner -->
+    <div id="alert-banner" class="alert-banner hidden" role="alert">
+      <span id="alert-text"></span>
+      <button type="button" id="alert-close" class="btn btn-outline" style="padding:0.25rem 0.6rem;">Dismiss</button>
+    </div>
+
+    <!-- ==================================================================
+         VIEW 1: DATA INGESTION (UPLOAD FILES, PASTE CSV, OR 1-CLICK VOLVE)
+         ================================================================== -->
+    <section id="view-upload">
+      <div class="hero-banner">
+        <div class="hero-grid">
+          <div>
+            <span class="hero-eyebrow">Tri-Paradigm Subsurface AI Platform</span>
+            <h1>Insert Any Well Dataset. Auto-Detect Wells. Generate Every Publication Figure.</h1>
+            <p>
+              Upload single-well or multi-well wireline logs (<code>.las</code>, <code>.csv</code>, <code>.xlsx</code>, <code>.txt</code>)
+              with optional core plug and formation top tables—or paste spreadsheet data directly. PetroAI Studio automatically detects how many wells
+              are present, asks how many wells you want to compute, trains all 8 ML / Deep Learning / Physics-Informed (PIML) models, and exports
+              high-resolution Techlog plots, Graphical Abstracts, PowerPoint slides, and Word reports.
+            </p>
+            <div class="hero-badges">
+              <span class="hero-badge">Auto Multi-Well Detection</span>
+              <span class="hero-badge">Amaefule (1993) FZI (µm) &amp; PRT_REF 1–4</span>
+              <span class="hero-badge">8 NumPy Models (Boosted Trees, Random Forest, Depth-Window MLPs, PIML)</span>
+              <span class="hero-badge">PIML post-prediction · DTSM ≥ √2 DTCO</span>
+              <span class="hero-badge">Boosted Trees SHAP + PPTX / DOCX / ZIP</span>
+            </div>
+          </div>
+
+          <div class="hero-demo-card">
+            <h3>Quick-Start Benchmark Datasets</h3>
+            <p>
+              Test the entire 4-well Equinor Volve Field North Sea benchmark (557 + 130 verified core plugs) in one click,
+              or download a 3-well CSV template to format your own field logs.
+            </p>
+            <div class="demo-actions">
+              <button type="button" id="btn-load-volve" class="btn btn-amber btn-lg">
+                Load Built-in Volve Field (4 Wells + Core + Tops)
+              </button>
+              <a href="/api/sample-template" class="btn btn-ghost-dark" style="justify-content:center;">
+                Download Sample 3-Well CSV Template
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ingest-grid">
+        <!-- Left: Drag & Drop Multi-File Upload -->
+        <div class="card">
+          <h2 style="margin:0 0 0.35rem;font-size:1.18rem;">Option A — Upload Well Log, Core &amp; Tops Files</h2>
+          <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--text-secondary);">
+            Drop multiple <code>.las</code> files (one per well) or a multi-well <code>.csv</code> / <code>.xlsx</code> file containing a <code>WELL</code> column.
+            You may also drop matching core plug CSVs and formation top CSVs together.
+          </p>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload subsurface data files">
+            <div class="dropzone-icon" aria-hidden="true">&#8682;</div>
+            <h3>Drag &amp; Drop Subsurface Files Here, or Click to Browse</h3>
+            <p>Supports <strong>.LAS, .CSV, .XLSX, .TXT, .TSV</strong> (Single-Well or Multi-Well)</p>
+            <input type="file" id="file-input" multiple accept=".las,.csv,.xlsx,.txt,.tsv" class="hidden" />
+          </div>
+
+          <div id="selected-files-list" class="file-list"></div>
+
+          <div style="margin-top:1rem;display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <button type="button" id="btn-upload-files" class="btn btn-primary btn-lg" disabled>
+              Upload &amp; Auto-Detect Wells
+            </button>
+            <button type="button" id="btn-clear-files" class="btn btn-outline hidden">
+              Clear Files
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Direct Spreadsheet / CSV Paste -->
+        <div class="card">
+          <h2 style="margin:0 0 0.35rem;font-size:1.18rem;">Option B — Paste / Insert CSV Well Data Directly</h2>
+          <p style="margin:0 0 0.75rem;font-size:0.86rem;color:var(--text-secondary);">
+            Copy rows directly from Excel or a text editor (include header row such as
+            <code>WELL,DEPTH,GR,RHOB,NPHI,RT,DTCO,DTSM</code>) and detect wells immediately.
+          </p>
+          <textarea
+            id="paste-csv-input"
+            class="paste-area"
+            aria-label="Paste CSV or TSV well log rows"
+            placeholder="WELL,DEPTH,GR,RHOB,NPHI,RT,DTCO,DTSM,PERM_CORE,PHI_CORE&#10;Well_A,3100.0,42.5,2.31,0.21,18.4,78.2,136.5,245.0,0.215&#10;Well_A,3100.5,44.1,2.33,0.20,16.9,79.0,138.1,,&#10;..."
+          ></textarea>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <button type="button" id="btn-detect-pasted" class="btn btn-teal">
+              Detect Wells from Pasted Data
+            </button>
+            <button type="button" id="btn-fill-sample-paste" class="btn btn-outline">
+              Insert Sample 2-Well Snippet
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 2: AUTOMATIC WELL DETECTION & "HOW MANY WELLS TO COMPUTE?"
+         ================================================================== -->
+    <section id="view-configure" class="hidden">
+      <!-- Auto-Detection Summary Banner -->
+      <div class="detection-hero">
+        <div>
+          <div class="detection-count-badge">
+            <span>&#10003; AUTOMATIC WELL DETECTION COMPLETE</span>
+          </div>
+          <h2 id="det-headline">Detected 4 Wells in Dataset</h2>
+          <div id="det-subline" style="font-size:0.88rem;color:#cbd5e1;">Dataset ready for configuration</div>
+        </div>
+        <div class="detection-stats">
+          <div class="det-stat">
+            <span class="det-stat-val" id="det-stat-wells">0</span>
+            <span class="det-stat-lbl">Detected Wells</span>
+          </div>
+          <div class="det-stat">
+            <span class="det-stat-val" id="det-stat-samples">0</span>
+            <span class="det-stat-lbl">Total Depth Rows</span>
+          </div>
+          <div class="det-stat">
+            <span class="det-stat-val" id="det-stat-cored">0</span>
+            <span class="det-stat-lbl">Cored Wells</span>
+          </div>
+          <div class="det-stat">
+            <span class="det-stat-val" id="det-stat-sonic">0</span>
+            <span class="det-stat-lbl">Measured Sonic Wells</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicit Prompt Asking User How Many Wells They Want to Compute -->
+      <div class="well-question-card">
+        <div>
+          <h3 class="well-question-title">How many wells would you like to compute?</h3>
+          <p class="well-question-sub" id="well-question-helper">
+            Choose how many of the detected wells to include in the AI training, blind validation, and field propagation run, or toggle individual wells below.
+          </p>
+        </div>
+        <div class="well-count-controls">
+          <div id="well-count-pills" class="count-pills" role="group" aria-label="Quick select number of wells to compute"></div>
+          <div class="count-stepper">
+            <label for="well-count-input">Wells to Compute:</label>
+            <input type="number" id="well-count-input" min="1" max="1" value="1" />
+            <span id="well-count-of-total" style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);">of 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Well Selection, Role, Depth Window & Curve Mapping Cards -->
+      <div id="wells-cards-grid" class="wells-grid"></div>
+
+      <!-- Advanced Petrophysical Constants & Figure Resolution -->
+      <details class="card params-panel">
+        <summary>Petrophysical Equations Parameters (Archie / Matrix Density) &amp; Publication Figure Resolution (DPI)</summary>
+        <div class="params-grid">
+          <div class="form-field">
+            <label for="param-rhoma">Matrix Density ρ<sub>ma</sub> (g/cm³)</label>
+            <input type="number" id="param-rhoma" step="0.01" value="2.65" />
+          </div>
+          <div class="form-field">
+            <label for="param-rhof">Fluid Density ρ<sub>f</sub> (g/cm³)</label>
+            <input type="number" id="param-rhof" step="0.01" value="1.00" />
+          </div>
+          <div class="form-field">
+            <label for="param-a">Archie Tortuosity (a)</label>
+            <input type="number" id="param-a" step="0.05" value="1.00" />
+          </div>
+          <div class="form-field">
+            <label for="param-m">Cementation Exponent (m)</label>
+            <input type="number" id="param-m" step="0.05" value="2.00" />
+          </div>
+          <div class="form-field">
+            <label for="param-n">Saturation Exponent (n)</label>
+            <input type="number" id="param-n" step="0.05" value="2.00" />
+          </div>
+          <div class="form-field">
+            <label for="param-rw">Formation Water R<sub>w</sub> (Ohm·m)</label>
+            <input type="number" id="param-rw" step="0.005" value="0.05" />
+          </div>
+          <div class="form-field">
+            <label for="param-vsh-method">Shale Volume (V<sub>sh</sub>) Transform</label>
+            <select id="param-vsh-method">
+              <option value="larionov_older" selected>Larionov Pre-Tertiary (Consolidated)</option>
+              <option value="larionov_tertiary">Larionov Tertiary (Unconsolidated)</option>
+              <option value="linear">Linear Gamma-Ray Index (I_GR)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="param-sw-method">Water Saturation (S<sub>w</sub>) Model</label>
+            <select id="param-sw-method">
+              <option value="archie" selected>Archie (1942) Clean-Sand</option>
+              <option value="simandoux">Modified Simandoux Shaly-Sand</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="param-rsh">Simandoux R<sub>sh</sub> (Ω·m, 0 for auto)</label>
+            <input type="number" id="param-rsh" min="0" step="any" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="param-dpi">Figure Export Quality (DPI)</label>
+            <select id="param-dpi">
+              <option value="220">220 DPI (Fast Interactive)</option>
+              <option value="280" selected>280 DPI (High-Res Publication)</option>
+              <option value="400">400 DPI (Journal Print Master)</option>
+            </select>
+          </div>
+        </div>
+        <p>Mapped VSH, PHIT and SW logs take priority. Select “Compute” in the curve mapping to recalculate them. Flow calculations use PHIE when available and PHIT otherwise. Automatic Rsh uses median Rt in the highest 15% of shale volumes.</p>
+      </details>
+
+      <!-- Primary Compute Launch Bar -->
+      <div class="launch-bar">
+        <div>
+          <div id="launch-summary-title" style="font-weight:800;font-size:1.02rem;">Ready to compute selected wells</div>
+          <div id="launch-summary-roles" style="font-size:0.84rem;color:var(--text-secondary);">
+            All 8 ML / DL / PIML architectures + SHAP + Techlog figures + PPTX &amp; DOCX deliverables will be generated automatically.
+          </div>
+        </div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <button type="button" id="btn-back-upload" class="btn btn-outline">Change Dataset</button>
+          <button type="button" id="btn-run-compute" class="btn btn-primary btn-lg">
+            Run Property-Specific AI Pipeline &amp; Generate All Figures
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 3: LIVE ASYNC COMPUTATION PROGRESS
+         ================================================================== -->
+    <section id="view-progress" class="hidden">
+      <div class="card progress-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+          <h2 style="margin:0;font-size:1.28rem;">Executing Multi-Well Petrophysics, 8-Model AI &amp; Figure Rendering</h2>
+          <span id="prog-pct-badge" style="font-size:1.15rem;font-weight:800;color:var(--brand-primary);">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-bar-wrap">
+          <div class="progress-fill" id="prog-bar-fill"></div>
+        </div>
+        <div id="prog-stage-msg" style="font-size:0.9rem;font-weight:600;color:var(--text-secondary);">
+          Initializing computation pipeline...
+        </div>
+        <div id="prog-terminal" class="terminal-log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 4: RESULTS DASHBOARD, PUBLICATION FIGURES & CANVAS EXPLORER
+         ================================================================== -->
+    <section id="view-results" class="hidden">
+      <!-- Sticky Deliverables & Export Bar -->
+      <div class="export-ribbon">
+        <div>
+          <div id="res-run-headline" style="font-weight:800;font-size:1.05rem;"> Reservoir Characterization Complete</div>
+          <div id="res-run-sub" style="font-size:0.82rem;color:var(--text-secondary);">All figures, tables, and predicted logs ready</div>
+        </div>
+        <div class="export-btns">
+          <a id="exp-zip-btn" href="#" class="btn btn-primary">Download All (.ZIP)</a>
+          <a id="exp-pptx-btn" href="#" class="btn btn-amber">PowerPoint (.PPTX)</a>
+          <a id="exp-docx-btn" href="#" class="btn btn-teal">Word Report (.DOCX)</a>
+          <select id="exp-csv-select" aria-label="Download predicted well log CSVs" style="padding:0.58rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-surface-alt);color:var(--text-primary);font-weight:600;font-size:0.84rem;">
+            <option value="">Download CSV Logs &amp; Tables...</option>
+          </select>
+          <button type="button" id="btn-reconfigure-wells" class="btn btn-outline">Reconfigure Wells</button>
+        </div>
+      </div>
+
+      <!-- 5 Executive KPI Winner Cards -->
+      <div id="kpi-strip" class="kpi-grid"></div>
+
+      <!-- 9-Tab Analytical & Figure Workspace -->
+      <div class="tabs-nav" role="tablist" aria-label="Results sections">
+        <button type="button" class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">1. Graphical Abstract</button>
+        <button type="button" class="tab-btn" data-tab="techlog_qc" role="tab" aria-selected="false">2. Well-Log QC &amp; Petrophysics</button>
+        <button type="button" class="tab-btn" data-tab="eda" role="tab" aria-selected="false">3. FZI, Heatmap &amp; Cross-Plots</button>
+        <button type="button" class="tab-btn" data-tab="sonic" role="tab" aria-selected="false">4. Sonic &amp; PIML Physics</button>
+        <button type="button" class="tab-btn" data-tab="permeability" role="tab" aria-selected="false">5. Permeability (log₁₀ K)</button>
+        <button type="button" class="tab-btn" data-tab="rock_types" role="tab" aria-selected="false">6. Rock Types (PRT 1–4)</button>
+        <button type="button" class="tab-btn" data-tab="shap" role="tab" aria-selected="false">7. Explainable AI (SHAP)</button>
+        <button type="button" class="tab-btn" data-tab="propagation" role="tab" aria-selected="false">8. Field Propagation</button>
+        <button type="button" class="tab-btn" data-tab="explorer" role="tab" aria-selected="false">9. Interactive Explorer &amp; Equations</button>
+      </div>
+
+      <div id="tab-content-area"></div>
+    </section>
+  </main>
+
+  <!-- Full-Screen High-Resolution Figure Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full resolution figure viewer">
+    <div class="lightbox-bar">
+      <div>
+        <strong id="lb-title" style="font-size:1.05rem;">Figure</strong>
+        <div id="lb-caption" style="font-size:0.82rem;color:#cbd5e1;"></div>
+      </div>
+      <div style="display:flex;gap:0.55rem;align-items:center;">
+        <button type="button" id="lb-prev" class="btn btn-ghost-dark">&larr; Prev</button>
+        <button type="button" id="lb-next" class="btn btn-ghost-dark">Next &rarr;</button>
+        <a id="lb-download" href="#" download class="btn btn-amber">Download PNG</a>
+        <button type="button" id="lb-close" class="btn btn-ghost-dark">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lb-img" src="" alt="Expanded reservoir figure" />
+    </div>
+  </div>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

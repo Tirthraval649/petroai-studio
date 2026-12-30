@@ -1,0 +1,24 @@
+# Runtime session uploads, figures, and export bundles
+runs/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments & local secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Codebase indexing & OS metadata
+.codebase-memory/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.pptx
+~$*.xlsx
