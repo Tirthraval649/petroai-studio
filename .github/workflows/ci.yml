@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile-check Python modules
+        run: |
+          python -m py_compile \
+            app.py \
+            benchmark.py \
+            engine/data_parser.py \
+            engine/petrophysics_models.py \
+            engine/figure_generator.py \
+            engine/report_exporter.py \
+            test_formula_audit.py \
+            test_platform_e2e.py
+
+      - name: Run 31 formula, parser, and split-isolation tests
+        run: python test_formula_audit.py
+
+      - name: Smoke-test CLI benchmark (1 model on Volve)
+        run: python benchmark.py --model gbt --dataset volve --window 15 --run 1

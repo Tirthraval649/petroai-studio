@@ -1,0 +1,23 @@
+name: Propose Model or Dataset
+description: Suggest a new petrophysical correlation, ML/DL/PIML model, or public benchmark field.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Proposal Summary
+      description: Describe the model architecture, correlation equation, or public well-log dataset.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Textbook / Paper Reference & Units
+      description: Cite exact authors, year, equation, and unit conventions.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation Strategy
+      description: Explain how train/validation/test leakage is prevented and which metrics apply.

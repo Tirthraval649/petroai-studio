@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a calculation, parser, UI, or benchmark issue in PetroAI Studio.
+labels: ["bug"]
+body:
+  - type: input
+    id: env
+    attributes:
+      label: Python / OS Environment
+      placeholder: "e.g., Python 3.12, Windows 11 / Ubuntu 22.04"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps
+      description: Share exact CLI command (`benchmark.py`), uploaded file format, or unit-test snippet.
+      placeholder: "python benchmark.py --model all --dataset volve --window 15 --run 1"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
